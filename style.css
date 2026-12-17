@@ -113,6 +113,7 @@ tbody tr:hover { background: #f5f8f4; }
 .top { font-weight: bold; }
 .take { width: 100%; }
 ul { padding: 0; margin: .7rem 0 0; }
+#order li { display: list-item; }
 li { padding: .9rem 0; border-bottom: 1px solid var(--line); }
 li > span { overflow-wrap: anywhere; }
 .date { display: block; margin-top: .2rem; }

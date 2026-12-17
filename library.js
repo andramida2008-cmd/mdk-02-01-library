@@ -1,5 +1,9 @@
 class Library {
-  constructor({ books, users, loans }) {
+  constructor(data = {}) {
+    this.setData(data);
+  }
+
+  setData({ books = [], users = [], loans = [] }) {
     this.books = books;
     this.users = users;
     this.loans = loans;
@@ -10,6 +14,13 @@ class Library {
       const book = books.find(item => item.id === loan.bookId);
       if (book) book.available = false;
     }
+  }
+
+  // 5.3. Ответ с кодом 404 тоже нужно проверить.
+  async load() {
+    const res = await fetch("seed.json");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    this.setData(await res.json());
   }
 
   // 3.3. filter возвращает новый массив. Сортировка не меняет порядок this.books.

@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Библиотека</title>
   <link rel="stylesheet" href="style.css">
-  <script src="data.js" defer></script>
   <script src="library.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -47,7 +46,7 @@
 
     <p id="message" role="status"></p>
 
-    <section id="catalog">
+    <section id="catalog" inert>
       <div class="section-title">
         <h2 id="catalog-title">Каталог</h2>
         <span id="count" aria-live="polite"></span>
@@ -90,7 +89,7 @@
       <p class="hint hidden" id="empty">Книги не найдены. Измените запрос или сбросьте фильтры.</p>
     </section>
 
-    <section id="add">
+    <section id="add" inert>
       <h2 id="add-title">Добавить книгу</h2>
       <form id="add-form" aria-labelledby="add-title" method="post" action="#add" novalidate>
         <div class="wide">
@@ -128,7 +127,7 @@
       </form>
     </section>
 
-    <section id="my">
+    <section id="my" inert>
       <h2>Мои книги</h2>
       <p id="my-empty" class="hint"></p>
       <ul id="my-list"></ul>

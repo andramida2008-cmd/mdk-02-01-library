@@ -1,4 +1,4 @@
-const library = new Library({ books, users, loans });
+const library = new Library();
 const state = { query: "", genre: "", sortKey: "", sortDir: 1 };
 
 const table = document.getElementById("books");
@@ -86,12 +86,12 @@ function showLogin(open) {
 }
 
 let messageTimer;
-function showMessage(text, error = false) {
+function showMessage(text, error = false, permanent = false) {
   const message = document.getElementById("message");
   clearTimeout(messageTimer);
   message.textContent = text;
   message.classList.toggle("error", error);
-  messageTimer = setTimeout(() => message.textContent = "", 4500);
+  if (!permanent) messageTimer = setTimeout(() => message.textContent = "", 4500);
 }
 
 function act(action, message) {
@@ -263,6 +263,27 @@ document.getElementById("history").addEventListener("change", event => {
   act(() => library.rateLoan(id, Number(event.target.value)), "Оценка сохранена.");
 });
 
-document.getElementById("year").textContent = new Date().getFullYear();
-renderAuth();
-refresh();
+// 5.1. События окна и вкладки
+const originalTitle = document.title;
+window.addEventListener("resize", () => console.log(window.innerWidth));
+document.addEventListener("visibilitychange", () => {
+  document.title = document.hidden ? "Вернись" : originalTitle;
+});
+
+// 5.3. Каталог становится доступен после загрузки.
+async function init() {
+  document.getElementById("year").textContent = new Date().getFullYear();
+  try {
+    await library.load();
+    renderAuth();
+    refresh();
+    for (const section of document.querySelectorAll("main section[inert]")) {
+      section.removeAttribute("inert");
+    }
+  } catch (error) {
+    const reason = location.protocol === "file:" ? "откройте library.html через Live Server." : error.message;
+    showMessage("Не удалось загрузить данные: " + reason, true, true);
+  }
+}
+
+init();

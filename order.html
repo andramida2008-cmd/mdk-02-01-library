@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Практическая работа 5.1</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="order.js" defer></script>
+  <script src="order2.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Порядок загрузки страницы</h1>
+    <a href="library.html">К каталогу</a>
+  </header>
+  <section>
+    <h2>Журнал событий</h2>
+    <ol id="order"></ol>
+    <p>Оба скрипта с defer выполняются после разбора HTML, в порядке подключения.
+       Затем срабатывает DOMContentLoaded, а после загрузки ресурсов страницы — load.</p>
+  </section>
+</body>
+</html>
