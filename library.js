@@ -1,13 +1,14 @@
 class Library {
   constructor(data = {}) {
+    this.warning = "";
     this.setData(data);
   }
 
-  setData({ books = [], users = [], loans = [] }) {
+  setData({ books = [], users = [], loans = [], currentUserId = null }) {
     this.books = books;
     this.users = users;
     this.loans = loans;
-    this.currentUser = null;
+    this.currentUser = users.find(user => user.id === currentUserId) || null;
     // Активная выдача важнее флага в карточке книги.
     for (const loan of loans) {
       if (loan.returnedAt !== null) continue;
@@ -16,11 +17,40 @@ class Library {
     }
   }
 
-  // 5.3. Ответ с кодом 404 тоже нужно проверить.
+  // 5.3–5.4. Сначала ищем сохранённые данные в браузере.
   async load() {
+    try {
+      const saved = localStorage.getItem("library");
+      if (saved !== null) {
+        const data = JSON.parse(saved);
+        if (![data.books, data.users, data.loans].every(Array.isArray)) {
+          throw new Error("Неверный формат сохранения");
+        }
+        this.setData(data);
+        return;
+      }
+    } catch (error) {
+      this.warning = "Сохранение не читается. Загружены исходные данные.";
+    }
+
     const res = await fetch("seed.json");
     if (!res.ok) throw new Error("HTTP " + res.status);
     this.setData(await res.json());
+  }
+
+  save() {
+    const data = {
+      books: this.books,
+      users: this.users,
+      loans: this.loans,
+      currentUserId: this.currentUser ? this.currentUser.id : null
+    };
+    try {
+      localStorage.setItem("library", JSON.stringify(data));
+      this.warning = "";
+    } catch (error) {
+      this.warning = "Не удалось сохранить изменения. Они видны до перезагрузки.";
+    }
   }
 
   // 3.3. filter возвращает новый массив. Сортировка не меняет порядок this.books.
@@ -67,6 +97,7 @@ class Library {
     };
     this.loans.push(loan);
     book.available = false;
+    this.save();
     return loan;
   }
 
@@ -75,11 +106,13 @@ class Library {
     const user = this.users.find(item => item.login === login.trim() && item.password === password);
     if (!user) throw new Error("Неверный логин или пароль");
     this.currentUser = user;
+    this.save();
     return user;
   }
 
   logout() {
     this.currentUser = null;
+    this.save();
   }
 
   // 4.4. Имя поля нужно, чтобы подсветить его в форме.
@@ -109,6 +142,7 @@ class Library {
       rating: 0
     };
     this.books.push(book);
+    this.save();
     return book;
   }
 
@@ -131,6 +165,7 @@ class Library {
     if (!book) throw new Error("Книга не найдена");
     loan.returnedAt = new Date().toISOString().slice(0, 10);
     book.available = true;
+    this.save();
     return loan;
   }
 
@@ -142,6 +177,7 @@ class Library {
       throw new Error("Выберите оценку от 1 до 5");
     }
     loan.rating = rating;
+    this.save();
     return loan;
   }
 }

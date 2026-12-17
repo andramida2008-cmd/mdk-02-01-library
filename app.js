@@ -89,6 +89,10 @@ let messageTimer;
 function showMessage(text, error = false, permanent = false) {
   const message = document.getElementById("message");
   clearTimeout(messageTimer);
+  if (!error && library.warning) {
+    text = library.warning;
+    error = true;
+  }
   message.textContent = text;
   message.classList.toggle("error", error);
   if (!permanent) messageTimer = setTimeout(() => message.textContent = "", 4500);
@@ -277,6 +281,7 @@ async function init() {
     await library.load();
     renderAuth();
     refresh();
+    if (library.warning) showMessage(library.warning, true);
     for (const section of document.querySelectorAll("main section[inert]")) {
       section.removeAttribute("inert");
     }
