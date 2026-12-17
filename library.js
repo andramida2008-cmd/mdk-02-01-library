@@ -4,6 +4,12 @@ class Library {
     this.users = users;
     this.loans = loans;
     this.currentUser = null;
+    // Активная выдача важнее флага в карточке книги.
+    for (const loan of loans) {
+      if (loan.returnedAt !== null) continue;
+      const book = books.find(item => item.id === loan.bookId);
+      if (book) book.available = false;
+    }
   }
 
   // 3.3. filter возвращает новый массив. Сортировка не меняет порядок this.books.
@@ -38,9 +44,7 @@ class Library {
     const book = this.books.find(item => item.id === bookId);
     if (!book) throw new Error("Книга не найдена");
 
-    // У книги № 2 в исходных данных есть открытая выдача при available: true.
-    const taken = this.loans.some(loan => loan.bookId === bookId && loan.returnedAt === null);
-    if (!book.available || taken) throw new Error("Книга уже выдана");
+    if (!book.available) throw new Error("Книга уже выдана");
 
     const loan = {
       id: Math.max(0, ...this.loans.map(item => item.id)) + 1,
@@ -52,6 +56,81 @@ class Library {
     };
     this.loans.push(loan);
     book.available = false;
+    return loan;
+  }
+
+  // 4.3. Вход и выход
+  login(login, password) {
+    const user = this.users.find(item => item.login === login.trim() && item.password === password);
+    if (!user) throw new Error("Неверный логин или пароль");
+    this.currentUser = user;
+    return user;
+  }
+
+  logout() {
+    this.currentUser = null;
+  }
+
+  // 4.4. Имя поля нужно, чтобы подсветить его в форме.
+  addBook(data) {
+    const title = (data.title || "").trim();
+    const author = (data.author || "").trim();
+    const year = Number(data.year);
+    const genres = ["Роман", "Фантастика", "Повесть"];
+    function invalid(field, message) {
+      const error = new Error(message);
+      error.field = field;
+      throw error;
+    }
+
+    if (title.length < 2) invalid("title", "Введите название от двух символов.");
+    if (!author) invalid("author", "Укажите автора книги.");
+    if (!Number.isInteger(year) || year < 1450 || year > 2026) {
+      invalid("year", "Укажите целый год от 1450 до 2026.");
+    }
+    if (!genres.includes(data.genre)) invalid("genre", "Выберите жанр из списка.");
+
+    const book = {
+      id: Math.max(0, ...this.books.map(item => item.id)) + 1,
+      title, author, year, genre: data.genre,
+      condition: data.condition === "used" ? "used" : "new",
+      available: data.available === true || data.available === "on",
+      rating: 0
+    };
+    this.books.push(book);
+    return book;
+  }
+
+  // 4.5. Возврат и оценка по номеру выдачи
+  getHistory(userId) {
+    return this.loans.filter(loan => loan.userId === userId && loan.returnedAt !== null);
+  }
+
+  myLoan(loanId) {
+    if (!this.currentUser) throw new Error("Сначала войдите в библиотеку");
+    const loan = this.loans.find(item => item.id === loanId && item.userId === this.currentUser.id);
+    if (!loan) throw new Error("Выдача не найдена");
+    return loan;
+  }
+
+  returnBook(loanId) {
+    const loan = this.myLoan(loanId);
+    if (loan.returnedAt !== null) throw new Error("Книга уже возвращена");
+    const book = this.books.find(item => item.id === loan.bookId);
+    if (!book) throw new Error("Книга не найдена");
+    loan.returnedAt = new Date().toISOString().slice(0, 10);
+    book.available = true;
+    return loan;
+  }
+
+  rateLoan(loanId, value) {
+    const loan = this.myLoan(loanId);
+    if (loan.returnedAt === null) throw new Error("Сначала верните книгу");
+    const rating = Number(value);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new Error("Выберите оценку от 1 до 5");
+    }
+    loan.rating = rating;
     return loan;
   }
 }

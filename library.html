@@ -2,159 +2,145 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <title>Библиотека — стенд</title>
-  <style>
-    body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
-    th[data-sort] { cursor: pointer; }
-    .unavailable { color: #999; }
-    .hidden { display: none; }
-    .highlight { background: #fff3b0; }
-    .error { color: #c00; }
-    .star { color: #e0a800; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Библиотека</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="library.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 <body>
   <header id="top">
-    <h1>Городская библиотека</h1>
-    <nav>
+    <h1>
+      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M3 6q8-1 15 4q7-5 15-4v21q-8-1-15 4q-7-5-15-4zM18 10v21"/>
+        <path d="M8 12l6 2m-6 4 6 2m8-6 6-2m-6 8 6-2"/>
+      </svg>
+      Городская библиотека
+    </h1>
+    <nav aria-label="Разделы">
       <a href="#catalog">Каталог</a>
       <a href="#add">Добавить книгу</a>
       <a href="#my">Мои книги</a>
     </nav>
-    <p id="auth">Для проверки выбрана Анна</p>
+    <div id="auth">Гость</div>
   </header>
 
   <main>
+    <noscript>Включите JavaScript, чтобы открыть каталог.</noscript>
     <section id="login" class="hidden">
-      <h2>Вход</h2>
-      <form id="login-form" novalidate>
-        <label>Логин <input name="login" required></label>
-        <label>Пароль <input name="password" type="password" required></label>
+      <h2 id="login-title">Вход для читателей</h2>
+      <p class="hint">Учебные профили — Анна (anna / 1234) и Борис (boris / qwerty).</p>
+      <form id="login-form" aria-labelledby="login-title" method="post" action="#login" novalidate>
+        <div>
+          <label for="username">Логин</label>
+          <input id="username" name="login" autocomplete="username" required autocapitalize="none" spellcheck="false">
+        </div>
+        <div>
+          <label for="password">Пароль</label>
+          <input id="password" type="password" name="password" autocomplete="current-password" required>
+        </div>
         <button type="submit">Войти</button>
-        <p id="login-error" class="error"></p>
       </form>
+      <p id="login-error" class="error" role="alert"></p>
     </section>
 
-    <section id="catalog">
-      <h2>Каталог</h2>
-      <form id="search-form">
-        <input type="search" name="q" placeholder="Название или автор">
-        <select name="genre">
-          <option value="">Все жанры</option>
-          <option value="Роман">Роман</option>
-          <option value="Фантастика">Фантастика</option>
-          <option value="Повесть">Повесть</option>
-        </select>
-        <button type="submit">Найти</button>
-      </form>
+    <p id="message" role="status"></p>
 
-      <table id="books">
-        <thead>
-          <tr>
-            <th data-sort="title">Название</th>
-            <th data-sort="author">Автор</th>
-            <th data-sort="year">Год</th>
-            <th data-sort="genre">Жанр</th>
-            <th data-sort="rating">Рейтинг</th>
-            <th>Действие</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="book" data-id="1" data-genre="Роман" data-available="true">
-            <td class="title">Война и мир</td>
-            <td class="author">Л. Н. Толстой</td>
-            <td class="year">1869</td>
-            <td class="genre">Роман</td>
-            <td class="rating">4.6</td>
-            <td><button class="take" type="button">Взять</button></td>
-          </tr>
-          <tr class="book" data-id="2" data-genre="Роман" data-available="true">
-            <td class="title">Мастер и Маргарита</td>
-            <td class="author">М. А. Булгаков</td>
-            <td class="year">1967</td>
-            <td class="genre">Роман</td>
-            <td class="rating">4.8</td>
-            <td><button class="take" type="button">Взять</button></td>
-          </tr>
-          <tr class="book" data-id="3" data-genre="Фантастика" data-available="false">
-            <td class="title">Солярис</td>
-            <td class="author">С. Лем</td>
-            <td class="year">1961</td>
-            <td class="genre">Фантастика</td>
-            <td class="rating">4.3</td>
-            <td><button class="take" type="button" disabled>Выдана</button></td>
-          </tr>
-          <tr class="book" data-id="4" data-genre="Фантастика" data-available="true">
-            <td class="title">Понедельник начинается в субботу</td>
-            <td class="author">А. и Б. Стругацкие</td>
-            <td class="year">1965</td>
-            <td class="genre">Фантастика</td>
-            <td class="rating">4.5</td>
-            <td><button class="take" type="button">Взять</button></td>
-          </tr>
-          <tr class="book" data-id="5" data-genre="Повесть" data-available="true">
-            <td class="title">Собачье сердце</td>
-            <td class="author">М. А. Булгаков</td>
-            <td class="year">1925</td>
-            <td class="genre">Повесть</td>
-            <td class="rating">4.4</td>
-            <td><button class="take" type="button">Взять</button></td>
-          </tr>
-          <tr class="book" data-id="6" data-genre="Фантастика" data-available="false">
-            <td class="title">Гиперион</td>
-            <td class="author">Д. Симмонс</td>
-            <td class="year">1989</td>
-            <td class="genre">Фантастика</td>
-            <td class="rating">4.2</td>
-            <td><button class="take" type="button" disabled>Выдана</button></td>
-          </tr>
-        </tbody>
-      </table>
+    <section id="catalog">
+      <div class="section-title">
+        <h2 id="catalog-title">Каталог</h2>
+        <span id="count" aria-live="polite"></span>
+      </div>
+      <search>
+        <form id="search-form" aria-labelledby="catalog-title" method="get" action="#catalog">
+          <div>
+            <label for="query">Название или автор</label>
+            <input id="query" type="search" name="q" placeholder="Например, Булгаков" autocomplete="off">
+          </div>
+          <div>
+            <label for="filter-genre">Жанр</label>
+            <select id="filter-genre" name="genre">
+              <option value="">Все жанры</option>
+              <option>Роман</option>
+              <option>Фантастика</option>
+              <option>Повесть</option>
+            </select>
+          </div>
+          <button type="submit">Найти</button>
+          <button type="reset" class="secondary">Сбросить</button>
+        </form>
+      </search>
+
+      <div class="table-wrap">
+        <table id="books" aria-labelledby="catalog-title">
+          <thead>
+            <tr>
+              <th scope="col" data-sort="title"><button type="button">Название</button></th>
+              <th scope="col" data-sort="author"><button type="button">Автор</button></th>
+              <th scope="col" data-sort="year"><button type="button">Год</button></th>
+              <th scope="col" data-sort="genre"><button type="button">Жанр</button></th>
+              <th scope="col" data-sort="rating"><button type="button">Рейтинг</button></th>
+              <th scope="col">Действие</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint hidden" id="empty">Книги не найдены. Измените запрос или сбросьте фильтры.</p>
     </section>
 
     <section id="add">
-      <h2>Добавить книгу</h2>
-      <form id="add-form" novalidate>
-        <label>Название <input name="title" required minlength="2"></label>
-        <label>Автор <input name="author" required></label>
-        <label>Год <input name="year" type="number" min="1450" max="2026"></label>
-        <label>Жанр
-          <select name="genre" required>
-            <option value="">— выберите —</option>
-            <option value="Роман">Роман</option>
-            <option value="Фантастика">Фантастика</option>
-            <option value="Повесть">Повесть</option>
+      <h2 id="add-title">Добавить книгу</h2>
+      <form id="add-form" aria-labelledby="add-title" method="post" action="#add" novalidate>
+        <div class="wide">
+          <label for="book-title">Название</label>
+          <input id="book-title" name="title" required minlength="2">
+        </div>
+        <div class="wide">
+          <label for="author">Автор</label>
+          <input id="author" name="author" required>
+        </div>
+        <div>
+          <label for="book-year">Год издания</label>
+          <input id="book-year" name="year" type="number" min="1450" max="2026" step="1" required placeholder="1450–2026">
+        </div>
+        <div>
+          <label for="book-genre">Жанр</label>
+          <select id="book-genre" name="genre" required>
+            <option value="">Выберите жанр</option>
+            <option>Роман</option>
+            <option>Фантастика</option>
+            <option>Повесть</option>
           </select>
-        </label>
-        <fieldset>
+        </div>
+        <fieldset class="wide">
           <legend>Состояние</legend>
           <label><input type="radio" name="condition" value="new" checked> Новая</label>
           <label><input type="radio" name="condition" value="used"> Б/у</label>
         </fieldset>
-        <label><input type="checkbox" name="available" checked> Доступна для выдачи</label>
-        <button type="submit">Добавить</button>
-        <button type="reset">Очистить</button>
-        <p id="add-error" class="error"></p>
+        <label class="wide"><input type="checkbox" name="available" checked> Доступна для выдачи</label>
+        <p id="add-error" class="error wide" role="alert"></p>
+        <div class="actions wide">
+          <button type="submit">Добавить</button>
+          <button type="reset" class="secondary">Очистить</button>
+        </div>
       </form>
     </section>
 
     <section id="my">
       <h2>Мои книги</h2>
-      <ul id="my-list">
-        <li data-book-id="2">Мастер и Маргарита <span class="due">вернуть до 30.11</span></li>
-        <li data-book-id="3">Солярис <span class="due">вернуть до 05.12</span></li>
-      </ul>
+      <p id="my-empty" class="hint"></p>
+      <ul id="my-list"></ul>
+      <h3>История</h3>
+      <p id="history-empty" class="hint"></p>
+      <ul id="history"></ul>
     </section>
   </main>
 
   <footer>
-    <small>© Городская библиотека, <span id="year">2020</span></small>
+    <small>© Городская библиотека, <span id="year"></span></small>
+    <a href="#top">Наверх ↑</a>
   </footer>
-
-  <script src="data.js" defer></script>
-  <script src="library.js" defer></script>
-  <script src="app.js" defer></script>
 </body>
 </html>
